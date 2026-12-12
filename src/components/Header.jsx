@@ -213,10 +213,10 @@ export const Header = () => {
                       <Dropdown.Divider />
                       <Dropdown.Header>Admin</Dropdown.Header>
                       <Dropdown.Item as={Link} to="/super-admin"><i className="bi bi-grid"></i>Comics Panel</Dropdown.Item>
-                      <Dropdown.Item as={Link} to="/allUsers"><i className="bi bi-people"></i>All Users</Dropdown.Item>
                       <Dropdown.Item as={Link} to="/contactList"><i className="bi bi-envelope"></i>Contacts</Dropdown.Item>
                       {role === "admin" && (
                         <>
+                          <Dropdown.Item as={Link} to="/allUsers"><i className="bi bi-people"></i>All Users</Dropdown.Item>
                           <Dropdown.Item as={Link} to="/subjectlist"><i className="bi bi-list-ul"></i>Subjects</Dropdown.Item>
                           <Dropdown.Item as={Link} to="/adUnitManager"><i className="bi bi-graph-up-arrow"></i>Ad Revenue</Dropdown.Item>
                           <Dropdown.Item as={Link} to="/coupon"><i className="bi bi-ticket-perforated"></i>Coupons</Dropdown.Item>

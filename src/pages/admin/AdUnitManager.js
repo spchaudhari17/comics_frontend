@@ -51,17 +51,30 @@ const AdUnitManager = () => {
     const [savedList, setSavedList] = useState([]);
 
     const loadExisting = async () => {
-        const res = await API.get("/user/ecpm");
-        const dbList = res.data.data;
+        try {
+            const res = await API.get("/user/ecpm");
+            const dbList = res.data.data || [];
 
-        const updated = [...units];
-        updated.forEach(u => {
-            const match = dbList.find(d => d.ad_unit_id === u.id);
-            if (match) u.ecpm = match.ecpm;
-        });
+            const updated = [...units];
+            updated.forEach(u => {
+                const match = dbList.find(d => d.ad_unit_id === u.id);
+                if (match) u.ecpm = match.ecpm;
+            });
 
-        setUnits(updated);
-        setSavedList(sortByPlatformAndType(dbList));
+            setUnits(updated);
+            setSavedList(sortByPlatformAndType(dbList));
+        } catch (err) {
+            const status = err?.response?.status;
+            if (status === 401) {
+                toast.error("Session expired. Please login again.");
+                navigate("/login");
+            } else if (status === 403) {
+                toast.error("Only admin can access Ad Revenue.");
+                navigate("/");
+            } else {
+                toast.error("Failed to load eCPM data");
+            }
+        }
     };
 
     useEffect(() => {
@@ -73,14 +86,19 @@ const AdUnitManager = () => {
             return toast.error("Please enter a valid eCPM value");
         }
 
-        await API.post("/user/ecpm", {
-            ad_unit_id: unit.id,
-            ecpm: Number(unit.ecpm),
-            currency: "USD"
-        });
+        try {
+            await API.post("/user/ecpm", {
+                ad_unit_id: unit.id,
+                ecpm: Number(unit.ecpm),
+                currency: "USD"
+            });
 
-        toast.success("ECPM Updated Successfully!");
-        loadExisting();
+            toast.success("ECPM Updated Successfully!");
+            loadExisting();
+        } catch (err) {
+            const status = err?.response?.status;
+            toast.error(status === 403 ? "Only admin can update eCPM." : "Failed to update eCPM");
+        }
     };
 
     // Table Columns

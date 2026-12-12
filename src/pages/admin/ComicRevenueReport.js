@@ -6,6 +6,7 @@ import API from "../../API";
 import dataTableCustomStyles from "../../assets/styles/dataTableCustomStyles";
 import { Loader } from "../../lib/loader";
 import { NoDataComponent } from "../../components/NoDataComponent";
+import { toast } from "react-toastify";
 
 const ComicRevenueReport = () => {
     const navigate = useNavigate();
@@ -34,6 +35,16 @@ const ComicRevenueReport = () => {
             setData(res.data.data || []);
         } catch (err) {
             console.error(err);
+            const status = err?.response?.status;
+            if (status === 401) {
+                toast.error("Session expired. Please login again.");
+                navigate("/login");
+            } else if (status === 403) {
+                toast.error("Only admin can view Revenue Report.");
+                navigate("/");
+            } else {
+                toast.error("Failed to load revenue report");
+            }
         } finally {
             setLoading(false);
         }
