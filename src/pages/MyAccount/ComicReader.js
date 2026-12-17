@@ -414,6 +414,18 @@ const ComicReader = () => {
                     <div className="text-muted small mt-2">
                         Includes the comic pages, FAQs, Did You Know facts, Quiz and Hardcore Quiz with answer keys.
                     </div>
+                    {/* PDF kis wajah se mil raha hai (borrowed par ye section dikhta hi nahi) */}
+                    {data?.access?.source && (
+                        <div className="small mt-1">
+                            <span className="badge rounded-pill bg-light text-dark border">
+                                {{
+                                    own: "Your own comic",
+                                    purchased: "You bought this bundle",
+                                    admin: "Admin access",
+                                }[data.access.source] || data.access.source}
+                            </span>
+                        </div>
+                    )}
                 </div>
             )}
 

@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Alert, Badge, Button, Spinner, Table } from "react-bootstrap";
+import { Alert, Badge, Button, Table } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import API from "../../API";
+import { Loader } from "../../lib/loader";
 import "./library.scss";
 import { trackClick } from "../../utility/analytics";
 import {
@@ -39,13 +40,7 @@ const MyLibrary = () => {
         return <div className="container py-5 text-center text-muted">My Library is available for teacher accounts.</div>;
     }
 
-    if (loading && !data) {
-        return (
-            <div className="container py-5 text-center">
-                <Spinner size="sm" className="me-2" />Loading My Library...
-            </div>
-        );
-    }
+    if (loading && !data) return <Loader />;
 
     if (!data) {
         return (
@@ -61,6 +56,8 @@ const MyLibrary = () => {
 
     return (
         <div className="lib-page">
+        {/* Return ke baad refresh: purana data dikhta rahe, upar loader */}
+        {loading && <Loader />}
         <div className="container py-4 py-lg-5">
             {/* Hero */}
             <div className="lib-hero mb-4">

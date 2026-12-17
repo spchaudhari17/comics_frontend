@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Button, Form, Modal, Pagination, Spinner, Tab, Table, Tabs } from "react-bootstrap";
 import { toast } from "react-toastify";
 import API from "../../API";
+import { Loader } from "../../lib/loader";
 import "../Library/library.scss";
 
 const PLACEHOLDER = "https://via.placeholder.com/80x56?text=K";
@@ -459,7 +460,7 @@ const AddBundlesModal = ({ show, categories, onClose, onAdded }) => {
                 </div>
 
                 {loading ? (
-                    <div className="text-center py-4"><Spinner size="sm" /></div>
+                    <div className="position-relative" style={{ minHeight: 160 }}><Loader /></div>
                 ) : rows.length === 0 ? (
                     <div className="text-center text-muted py-4">No bundles found</div>
                 ) : (
@@ -527,7 +528,7 @@ const BorrowersModal = ({ item, onClose }) => {
             </Modal.Header>
             <Modal.Body>
                 {!rows ? (
-                    <div className="text-center py-4"><Spinner size="sm" /></div>
+                    <div className="position-relative" style={{ minHeight: 160 }}><Loader /></div>
                 ) : rows.length === 0 ? (
                     <div className="text-center text-muted py-4">Nobody has borrowed this bundle yet</div>
                 ) : (
@@ -764,7 +765,7 @@ const LibraryAdmin = () => {
 
                     <div className="lib-panel overflow-hidden">
                         {loading ? (
-                            <div className="text-center py-5"><Spinner size="sm" /></div>
+                            <div className="position-relative" style={{ minHeight: 220 }}><Loader /></div>
                         ) : items.length === 0 ? (
                             <div className="text-center text-muted py-5">No library bundles. Click "Add bundles" to start.</div>
                         ) : (

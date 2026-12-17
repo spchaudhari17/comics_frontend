@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Button, Modal, Form, Badge } from "react-bootstrap";
+import { Button, Modal, Form } from "react-bootstrap";
 import DataTable from "react-data-table-component";
 import dataTableCustomStyles from "../../assets/styles/dataTableCustomStyles";
 import { NoDataComponent } from "../../components/NoDataComponent";
@@ -9,6 +9,8 @@ import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 import { useNavigate } from "react-router-dom";
 import { trackClick } from "../../utility/analytics";
+import "../Library/library.scss";
+import "./InstituteDashboard.scss";
 
 const InstituteDashboard = () => {
   const navigate = useNavigate();
@@ -359,52 +361,91 @@ const InstituteDashboard = () => {
     XLSX.writeFile(workbook, filename);
   };
 
+  // Library theme ke hisaab se table (header lavender, rows thode khule)
+  const tableStyles = {
+    ...dataTableCustomStyles,
+    table: { style: { backgroundColor: "transparent" } },
+    headRow: { style: { minHeight: "46px", borderBottomColor: "#ECE8F7" } },
+    headCells: {
+      style: {
+        ...dataTableCustomStyles.headCells.style,
+        backgroundColor: "#FAF8FF",
+        color: "#1A1A2E",
+        letterSpacing: "0.02em",
+      },
+    },
+    rows: {
+      style: { fontSize: "14px", minHeight: "56px" },
+      highlightOnHoverStyle: { backgroundColor: "#FCFBFF", outline: "none" },
+    },
+    pagination: { style: { borderTopColor: "#ECE8F7" } },
+  };
+
   const columns = [
     { name: "#", selector: (row, index) => (currentPage - 1) * perPage + index + 1, width: "60px" },
-    { name: "Username", selector: (row) => row.username, sortable: true },
-    { name: "Password", selector: (row) => row.plain_password || "••••••••", sortable: true },
+    {
+      name: "Username",
+      selector: (row) => row.username,
+      sortable: true,
+      minWidth: "170px",
+      cell: (row) => <span className="fw-semibold text-dark">{row.username}</span>,
+    },
+    {
+      name: "Password",
+      selector: (row) => row.plain_password || "••••••••",
+      sortable: true,
+      cell: (row) => <code className="sd-pass">{row.plain_password || "••••••••"}</code>,
+    },
     { name: "School", selector: (row) => row.classInfo?.school || "-", sortable: true },
     { name: "Year", selector: (row) => row.classInfo?.year || "-", sortable: true },
     { name: "Class", selector: (row) => row.classInfo?.class || "-", sortable: true },
     {
       name: "Section",
       selector: (row) => row.classInfo?.section || "-",
-      cell: (row) => row.classInfo?.section ? <Badge bg="info">{row.classInfo.section}</Badge> : "-",
+      cell: (row) => row.classInfo?.section ? <span className="sd-section">{row.classInfo.section}</span> : "-",
     },
     {
       name: "Roll No",
       selector: (row) => row.classInfo?.rollNo || "-",
       width: "100px"
     },
-    { name: "Country", selector: (row) => row.classInfo?.country || "-", sortable: true },
+    {
+      name: "Country",
+      selector: (row) => row.classInfo?.country || "-",
+      sortable: true,
+      cell: (row) => row.classInfo?.country ? <span className="sd-country">{row.classInfo.country}</span> : "-",
+    },
     {
       name: "Actions",
+      minWidth: "150px",
       cell: (row) => (
         <div className="d-flex gap-2">
-          <Button
-            size="sm"
-            variant="primary"
+          <button
+            type="button"
+            className="sd-action sd-action-blue"
             onClick={() => {
               trackClick("dashboard_view_learning_activity_click");
               navigate(`/activity/${row._id}`);
             }}
             title="View learning activity"
+            aria-label="View learning activity"
           >
             <i className="bi bi-graph-up-arrow"></i>
-          </Button>
+          </button>
 
-          <Button
-            size="sm"
-            variant="warning"
+          <button
+            type="button"
+            className="sd-action sd-action-orange"
             onClick={() => handleResetPassword(row._id)}
             title="Reset password"
+            aria-label="Reset password"
           >
             <i className="bi bi-key"></i>
-          </Button>
+          </button>
 
-          <Button
-            size="sm"
-            variant="danger"
+          <button
+            type="button"
+            className="sd-action sd-action-red"
             onClick={() => {
               trackClick("dashboard_remove_user_click");
               setRemoveTarget(row._id);
@@ -412,33 +453,32 @@ const InstituteDashboard = () => {
               setShowRemoveModal(true);
             }}
             title="Remove from my classroom"
+            aria-label="Remove from my classroom"
           >
             <i className="bi bi-person-x"></i>
-          </Button>
+          </button>
         </div>
       ),
     },
   ];
 
-  if (subLoading) {
-    return (
-      <div className="text-center py-5">
-        <Loader />
-        <p>Checking subscription…</p>
-      </div>
-    );
-  }
+  if (subLoading) return <Loader />;
 
   if (!subscription?.hasSubscription || subscription.planType === "FREE") {
     return (
-      <div className="container py-5 text-center">
-        <h3>🚫 Dashboard Access Locked</h3>
-        <p className="text-muted">
-          You need an active Dashboard or Bundle subscription to manage students.
-        </p>
-        <Button onClick={() => navigate("/subscriptions-plan")}>
-          Upgrade Plan
-        </Button>
+      <div className="lib-page">
+        <div className="container py-5">
+          <div className="lib-panel p-4 p-md-5 text-center mx-auto" style={{ maxWidth: 560 }}>
+            <span className="lib-icon mx-auto mb-3" style={{ background: "rgba(106,17,203,0.1)", color: "#6A11CB" }}>
+              <i className="bi bi-lock"></i>
+            </span>
+            <h4 className="fw-bold mb-2">Class Dashboard is locked</h4>
+            <p className="text-muted mb-4">
+              You need an active Dashboard or Bundle subscription to manage students.
+            </p>
+            <Button onClick={() => navigate("/subscriptions-plan")}>Upgrade Plan</Button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -453,174 +493,223 @@ const InstituteDashboard = () => {
     studentsLimit > 0 &&
     studentsUsed >= studentsLimit;
 
+  // Limit wala card: kitna bhara hai
+  const hasLimit = !isUnlimited && studentsLimit > 0;
+  const usedPercent = hasLimit ? Math.min(100, Math.round((studentsUsed / studentsLimit) * 100)) : 0;
+
+  const planLabel = subscription.isLibraryFree
+    ? "Free Library plan"
+    : isUnlimited || subscription.isUnlimited
+      ? "Unlimited access"
+      : `${String(subscription.planType || "").replace(/^\w/, (c) => c.toUpperCase())} plan`;
+
+  const visibleClasses = classes.filter(
+    (cls) => selectedSchool === "All" || cls.startsWith(selectedSchool)
+  );
+
+  const hasFilters = search || selectedSchool !== "All" || selectedClass !== "All" || selectedCountry !== "All";
+
   return (
-    <div className="student-list-page pt-4 pb-3">
-      <div className="container-xl">
-        {loading ? (
-          <Loader />
-        ) : (
-          <div className="info-wrapper bg-white rounded-4 p-3 shadow-sm">
-            {/* Header */}
-            <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-              <h4 className="fw-bold">🎓 My Students</h4>
-              <div className="d-flex gap-2 flex-wrap">
-                <Badge bg={isStudentLimitReached ? "danger" : "success"} className="px-3 py-2">
-                  Students: {studentsUsed} {!isUnlimited && `/ ${studentsLimit}`}
-                  {isUnlimited && " (Unlimited)"}
-                </Badge>
-
-                {subscription.isLibraryFree && (
-                  <Badge
-                    bg="light"
-                    text="dark"
-                    className="px-3 py-2 border"
-                    role="button"
-                    title="Free Kridemy Library plan"
-                    onClick={() => navigate("/my-library")}
-                  >
-                    <i className="bi bi-book me-1"></i>Free Library plan
-                  </Badge>
-                )}
-
-                {/* School Filter */}
-                <Form.Select
-                  size="sm"
-                  style={{ width: "160px" }}
-                  value={selectedSchool}
-                  onChange={(e) => {
-                    setSelectedSchool(e.target.value);
-                    setSelectedClass("All");
-                  }}
+    <div className="lib-page student-list-page">
+      {loading && <Loader />}
+      <div className="container-xl py-4">
+        {/* ---------- Hero ---------- */}
+        <div className="lib-hero mb-4">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <div className="lib-chip-row mb-2">
+                <span
+                  className="lib-hero-chip"
+                  role={subscription.isLibraryFree ? "button" : undefined}
+                  onClick={subscription.isLibraryFree ? () => navigate("/my-library") : undefined}
                 >
-                  <option value="All">All Schools</option>
-                  {schools.map((s, i) => (
-                    <option key={i} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </Form.Select>
-
-                {/* Class Filter - Auto filtered by School */}
-                <Form.Select
-                  size="sm"
-                  style={{ width: "160px" }}
-                  value={selectedClass}
-                  onChange={(e) => setSelectedClass(e.target.value)}
-                >
-                  <option value="All">All Classes</option>
-                  {classes
-                    .filter(
-                      (cls) =>
-                        selectedSchool === "All" || cls.startsWith(selectedSchool)
-                    )
-                    .map((cls, i) => (
-                      <option key={i} value={cls}>
-                        {cls.replaceAll("-", " ")}
-                      </option>
-                    ))}
-                </Form.Select>
-
-                {/* Country Filter */}
-                <Form.Select
-                  size="sm"
-                  style={{ width: "150px" }}
-                  value={selectedCountry}
-                  onChange={(e) => setSelectedCountry(e.target.value)}
-                >
-                  <option value="All">All Countries</option>
-                  {countries.map((c, i) => (
-                    <option key={i} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </Form.Select>
-
-                {/* <Button
-                  variant="primary"
-                  onClick={() => {
-                    trackClick("dashboard_import_click");
-                    setShowImportModal(true);
-                  }}
-                  disabled={isStudentLimitReached}
-                  title={isStudentLimitReached ? "Student limit reached" : "Import students from Excel"}
-                >
-                  <i className="bi bi-upload"></i> Import
-                </Button> */}
-
-                {/* <Button
-                  variant="dark"
-                  onClick={() => {
-                    trackClick("dashboard_add_click");
-                    setShowAddModal(true);
-                  }}
-                  disabled={isStudentLimitReached}
-                  title={isStudentLimitReached ? "Student limit reached" : "Add new student"}
-                >
-                  <i className="bi bi-person-plus"></i> Add
-                </Button> */}
-
-                <Button
-                  variant="info"
-                  onClick={() => {
-                    trackClick("dashboard_add_by_username_click");
-                    setShowAddByUsernameModal(true);
-                  }}
-                  title="Add existing student by username"
-                >
-                  <i className="bi bi-person-check"></i> Add by Username
-                </Button>
-
-                <Button variant="success" onClick={handleDownloadExcel} title="Download filtered students">
-                  <i className="bi bi-download"></i> Download
-                </Button>
-
-                <Button
-                  variant="danger"
-                  onClick={() => {
-                    trackClick("dashboard_remove_all_click", { class_filter: selectedClass, total_students: students.length });
-                    setRemoveTarget("all");
-                    setRemoveType('all');
-                    setShowRemoveModal(true);
-                  }}
-                  disabled={students.length === 0}
-                  title="Remove all students from my classroom"
-                >
-                  <i className="bi bi-person-x"></i> Remove All
-                </Button>
+                  <i className={`bi ${subscription.isLibraryFree ? "bi-book" : "bi-stars"}`}></i>
+                  {planLabel}
+                </span>
+                <span className="lib-hero-chip">
+                  <i className="bi bi-people"></i>
+                  {studentsUsed}{hasLimit ? ` / ${studentsLimit}` : ""} students
+                </span>
+              </div>
+              <h3 className="fw-bold">My Students</h3>
+              <div className="lib-hero-sub mt-1">
+                Manage your classroom, see each student's learning activity and share login details.
               </div>
             </div>
+            <div className="d-flex flex-wrap gap-2">
+              <Button
+                variant="light"
+                onClick={() => {
+                  trackClick("dashboard_add_by_username_click");
+                  setShowAddByUsernameModal(true);
+                }}
+                title="Add existing student by username"
+              >
+                <i className="bi bi-person-plus me-1"></i>Add by Username
+              </Button>
+              <Button variant="outline-light" onClick={handleDownloadExcel} title="Download filtered students">
+                <i className="bi bi-download me-1"></i>Download
+              </Button>
+            </div>
+          </div>
+        </div>
 
-            {/* Search */}
-            <Form.Control
-              type="text"
-              placeholder="Search by username, school, class or section..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="mb-3"
-            />
+        {/* ---------- Stats ---------- */}
+        <div className="row g-3 mb-3">
+          <div className="col-6 col-lg-3">
+            <div className={`lib-stat lib-tone-${isStudentLimitReached ? "pink" : "green"}`}>
+              <span className="lib-icon"><i className="bi bi-mortarboard"></i></span>
+              <div className="flex-grow-1 min-w-0">
+                <div className="lib-stat-label">Students</div>
+                <div className="lib-stat-value">
+                  {studentsUsed}
+                  {hasLimit && <span className="fs-6 text-muted fw-semibold"> / {studentsLimit}</span>}
+                </div>
+                {hasLimit ? (
+                  <div className="progress mt-1" style={{ height: 6 }} role="progressbar" aria-valuenow={usedPercent} aria-valuemin={0} aria-valuemax={100}>
+                    <div
+                      className={`progress-bar ${isStudentLimitReached ? "bg-danger" : "bg-success"}`}
+                      style={{ width: `${usedPercent}%` }}
+                    ></div>
+                  </div>
+                ) : (
+                  <div className="lib-stat-sub">No limit</div>
+                )}
+              </div>
+            </div>
+          </div>
+          {[
+            ["purple", "bi-building", "Schools", schools.length],
+            ["blue", "bi-easel", "Classes", classes.length],
+            ["orange", "bi-globe2", "Countries", countries.length],
+          ].map(([tone, icon, label, value]) => (
+            <div className="col-6 col-lg-3" key={label}>
+              <div className={`lib-stat lib-tone-${tone}`}>
+                <span className="lib-icon"><i className={`bi ${icon}`}></i></span>
+                <div>
+                  <div className="lib-stat-label">{label}</div>
+                  <div className="lib-stat-value">{value}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
 
-            {/* Table */}
+        {isStudentLimitReached && (
+          <div className="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>
+              <i className="bi bi-exclamation-triangle me-1"></i>
+              You've reached your limit of {studentsLimit} students. Remove a student or upgrade to add more.
+            </span>
+            <Button size="sm" variant="warning" onClick={() => navigate("/subscriptions-plan")}>See plans</Button>
+          </div>
+        )}
+
+        {/* ---------- Table panel ---------- */}
+        <div className="lib-panel p-3 p-md-4">
+          {/* Toolbar */}
+          <div className="row g-2 align-items-center mb-3">
+            <div className="col-12 col-lg-4">
+              <div className="input-group">
+                <span className="input-group-text bg-white"><i className="bi bi-search text-muted"></i></span>
+                <Form.Control
+                  type="text"
+                  placeholder="Search username, school, class or section..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="col-6 col-md-4 col-lg-2">
+              <Form.Select
+                value={selectedSchool}
+                onChange={(e) => {
+                  setSelectedSchool(e.target.value);
+                  setSelectedClass("All");
+                }}
+              >
+                <option value="All">All Schools</option>
+                {schools.map((s, i) => (
+                  <option key={i} value={s}>{s}</option>
+                ))}
+              </Form.Select>
+            </div>
+            <div className="col-6 col-md-4 col-lg-2">
+              {/* Class Filter - Auto filtered by School */}
+              <Form.Select value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)}>
+                <option value="All">All Classes</option>
+                {visibleClasses.map((cls, i) => (
+                  <option key={i} value={cls}>{cls.replaceAll("-", " ")}</option>
+                ))}
+              </Form.Select>
+            </div>
+            <div className="col-6 col-md-4 col-lg-2">
+              <Form.Select value={selectedCountry} onChange={(e) => setSelectedCountry(e.target.value)}>
+                <option value="All">All Countries</option>
+                {countries.map((c, i) => (
+                  <option key={i} value={c}>{c}</option>
+                ))}
+              </Form.Select>
+            </div>
+            <div className="col-6 col-lg-2 text-lg-end">
+              <Button
+                variant="outline-danger"
+                className="w-100"
+                onClick={() => {
+                  trackClick("dashboard_remove_all_click", { class_filter: selectedClass, total_students: students.length });
+                  setRemoveTarget("all");
+                  setRemoveType('all');
+                  setShowRemoveModal(true);
+                }}
+                disabled={students.length === 0}
+                title="Remove all students from my classroom"
+              >
+                <i className="bi bi-person-x me-1"></i>Remove All
+              </Button>
+            </div>
+          </div>
+
+          {hasFilters && (
+            <div className="d-flex align-items-center gap-2 mb-2 small text-muted">
+              <i className="bi bi-funnel"></i>
+              Filters applied
+              <Button
+                size="sm"
+                variant="link"
+                className="p-0 text-decoration-none"
+                onClick={() => {
+                  setSearch("");
+                  setSelectedSchool("All");
+                  setSelectedClass("All");
+                  setSelectedCountry("All");
+                }}
+              >
+                Clear
+              </Button>
+            </div>
+          )}
+
+          {/* Table */}
+          <div className="sd-table">
             <DataTable
               columns={columns}
               data={filteredStudents}
-              customStyles={dataTableCustomStyles}
+              customStyles={tableStyles}
               pagination
               responsive
               highlightOnHover
-              striped
               noDataComponent={<NoDataComponent />}
               onChangePage={(page) => setCurrentPage(page)}
               onChangeRowsPerPage={(rows) => setPerPage(rows)}
               paginationPerPage={perPage}
               paginationRowsPerPageOptions={[10, 20, 50, 100]}
             />
-
-            {/* Show total count */}
-            <div className="text-muted mt-2">
-              Showing {filteredStudents.length} of {students.length} students
-            </div>
           </div>
-        )}
+
+          <div className="text-muted small mt-2">
+            Showing <strong>{filteredStudents.length}</strong> of {students.length} students
+          </div>
+        </div>
       </div>
 
       {/* Import Modal */}

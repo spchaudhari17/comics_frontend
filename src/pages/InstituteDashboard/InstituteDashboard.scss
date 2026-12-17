@@ -1,0 +1,58 @@
+// Class Dashboard (My Students) - library theme ke upar chhote extras
+.student-list-page {
+    .sd-table {
+        border: 1px solid #ECE8F7;
+        border-radius: 0.85rem;
+        overflow: hidden;
+    }
+
+    // Password: monospace chip
+    .sd-pass {
+        padding: 0.15rem 0.5rem;
+        border-radius: 0.4rem;
+        background: #F2F4F7;
+        color: #344054;
+        font-size: 0.82rem;
+    }
+
+    .sd-section {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        padding: 0.15rem 0.55rem;
+        border-radius: 50rem;
+        font-weight: 700;
+        font-size: 0.78rem;
+        color: #6A11CB;
+        background: rgba(106, 17, 203, 0.1);
+    }
+
+    .sd-country {
+        padding: 0.15rem 0.55rem;
+        border-radius: 50rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #2575FC;
+        background: rgba(37, 117, 252, 0.1);
+    }
+
+    // Soft action buttons
+    .sd-action {
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.12s ease, background 0.12s ease;
+
+        &:hover { transform: translateY(-1px); }
+        &:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    }
+
+    .sd-action-blue { color: #2575FC; background: rgba(37, 117, 252, 0.12); &:hover { background: rgba(37, 117, 252, 0.2); } }
+    .sd-action-orange { color: #B54708; background: rgba(252, 163, 17, 0.18); &:hover { background: rgba(252, 163, 17, 0.3); } }
+    .sd-action-red { color: #B42318; background: rgba(180, 35, 24, 0.1); &:hover { background: rgba(180, 35, 24, 0.18); } }
+}

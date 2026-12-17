@@ -3,6 +3,7 @@ import { Badge, Button, Pagination, Spinner } from "react-bootstrap";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import API from "../../API";
+import { Loader } from "../../lib/loader";
 import "./library.scss";
 import { trackClick } from "../../utility/analytics";
 import { isUserLoggedIn, saveReturnAfterLogin } from "../../utility/authRedirect";
@@ -395,8 +396,11 @@ const LibraryCatalogue = () => {
                         )}
                     </div>
 
-                    {loading ? (
-                        <div className="text-center py-5"><Spinner size="sm" className="me-2" />Loading library...</div>
+                    {/* Filter / page badalne par: purane cards ke upar loader */}
+                    {loading && <Loader />}
+
+                    {loading && items.length === 0 ? (
+                        <div style={{ minHeight: 300 }} />
                     ) : items.length === 0 ? (
                         <div className="text-center py-5 text-muted">
                             {hasFilters ? "No bundles match your filters." : "The library is empty right now."}

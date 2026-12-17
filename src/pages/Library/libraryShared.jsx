@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Alert, Button, Modal, Spinner } from "react-bootstrap";
 import { toast } from "react-toastify";
 import API from "../../API";
+import { Loader } from "../../lib/loader";
 
 // Library sirf teachers (web "user") + admin use karte hain (backend bhi yahi check karta hai)
 export const LIBRARY_ROLES = ["user", "teacher", "admin"];
@@ -134,9 +135,7 @@ export const ReturnBundleModal = ({ show, bundle, onClose, onReturned }) => {
             </Modal.Header>
             <Modal.Body>
                 {loading || !preview ? (
-                    <div className="text-center py-4">
-                        <Spinner size="sm" className="me-2" /> Checking student activity...
-                    </div>
+<div className="position-relative" style={{ minHeight: 160 }}><Loader /></div>
                 ) : (
                     <>
                         {preview.warnings.length > 0 && (
@@ -249,9 +248,7 @@ export const ReplaceBundleModal = ({ show, newBundle, onClose, onReplaced }) => 
             </Modal.Header>
             <Modal.Body>
                 {loading || !library ? (
-                    <div className="text-center py-4">
-                        <Spinner size="sm" className="me-2" /> Loading...
-                    </div>
+<div className="position-relative" style={{ minHeight: 160 }}><Loader /></div>
                 ) : (
                     <>
                         <p className="mb-3">

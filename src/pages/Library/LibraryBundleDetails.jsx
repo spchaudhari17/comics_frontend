@@ -3,6 +3,7 @@ import { Badge, Button, Spinner } from "react-bootstrap";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import API from "../../API";
+import { Loader } from "../../lib/loader";
 import { trackClick } from "../../utility/analytics";
 import {
     PLACEHOLDER_THUMB,
@@ -45,13 +46,7 @@ const LibraryBundleDetails = () => {
         return <div className="container py-5 text-center text-muted">The library is available for teacher accounts.</div>;
     }
 
-    if (loading) {
-        return (
-            <div className="container py-5 text-center">
-                <Spinner size="sm" className="me-2" />Loading bundle...
-            </div>
-        );
-    }
+    if (loading) return <Loader />;
 
     if (error || !bundle) {
         return (
