@@ -118,6 +118,15 @@ export const Header = () => {
       ))}
       {(!userInfo || role === "admin" || role === "user") && (
         <NavLink
+          to="/library"
+          className={({ isActive }) => `kh-nav-link ${isActive ? "active" : ""}`}
+          onClick={() => trackClick("header_library_click", { location: "header" })}
+        >
+          Library
+        </NavLink>
+      )}
+      {(!userInfo || role === "admin" || role === "user") && (
+        <NavLink
           to="/subscriptions-plan"
           className={({ isActive }) => `kh-nav-link ${isActive ? "active" : ""}`}
           onClick={() => trackClick("header_subscription_plan_click", { location: "header" })}
@@ -200,6 +209,9 @@ export const Header = () => {
                         <i className="bi bi-book-half"></i>My Comics
                       </Dropdown.Item>
                       <Dropdown.Item as={Link} to="/mybundleList"><i className="bi bi-collection"></i>My Bundles</Dropdown.Item>
+                      <Dropdown.Item as={Link} to="/my-library" onClick={() => trackClick("header_my_library_click", { location: "header" })}>
+                        <i className="bi bi-book"></i>My Library
+                      </Dropdown.Item>
                       <Dropdown.Item as={Link} to="/institute-dashboard"><i className="bi bi-speedometer2"></i>Class Dashboard</Dropdown.Item>
                     </>
                   )}
@@ -220,6 +232,7 @@ export const Header = () => {
                           <Dropdown.Item as={Link} to="/subjectlist"><i className="bi bi-list-ul"></i>Subjects</Dropdown.Item>
                           <Dropdown.Item as={Link} to="/adUnitManager"><i className="bi bi-graph-up-arrow"></i>Ad Revenue</Dropdown.Item>
                           <Dropdown.Item as={Link} to="/coupon"><i className="bi bi-ticket-perforated"></i>Coupons</Dropdown.Item>
+                          <Dropdown.Item as={Link} to="/library-admin"><i className="bi bi-book"></i>Library</Dropdown.Item>
                         </>
                       )}
                     </>

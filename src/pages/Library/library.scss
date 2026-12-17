@@ -1,0 +1,336 @@
+// =====================================================================
+// Kridemy Library theme (admin + teacher pages)
+// Brand: purple -> blue gradient, orange accent (assets/styles/custom-variables.scss)
+// =====================================================================
+$lib-purple: #6A11CB;
+$lib-blue: #2575FC;
+$lib-orange: #FCA311;
+$lib-green: #16A34A;
+$lib-pink: #E91E63;
+$lib-teal: #0EA5A4;
+$lib-navy: #1A1A2E;
+$lib-lavender: #FAF8FF;
+$lib-border: #ECE8F7;
+
+$lib-tones: (
+    "purple": $lib-purple,
+    "blue": $lib-blue,
+    "orange": $lib-orange,
+    "green": $lib-green,
+    "pink": $lib-pink,
+    "teal": $lib-teal,
+);
+
+.lib-page {
+    background: linear-gradient(180deg, #F6F3FF 0%, #FFFFFF 420px);
+    min-height: 100%;
+}
+
+// ---------- Hero banner ----------
+.lib-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    padding: 1.5rem 1.75rem;
+    color: #fff;
+    background: linear-gradient(120deg, $lib-purple 0%, #4F46E5 55%, $lib-blue 100%);
+    box-shadow: 0 12px 30px rgba($lib-purple, 0.22);
+
+    // halke gol shapes (decoration)
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        pointer-events: none;
+    }
+    &::before { width: 260px; height: 260px; right: -60px; top: -120px; }
+    &::after { width: 160px; height: 160px; right: 180px; bottom: -90px; }
+
+    h3, h4 { color: #fff; margin: 0; }
+    .lib-hero-sub { color: rgba(255, 255, 255, 0.85); }
+
+    .btn-light { color: $lib-purple; font-weight: 600; }
+    .btn-outline-light:hover { color: $lib-purple; }
+
+    > * { position: relative; z-index: 1; }
+}
+
+.lib-hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 50rem;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 0.8rem;
+    color: #fff;
+}
+
+// ---------- Icon circle ----------
+.lib-icon {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+}
+
+// ---------- Step cards ----------
+.lib-step {
+    height: 100%;
+    display: flex;
+    gap: 0.85rem;
+    padding: 1rem 1.1rem;
+    border-radius: 1rem;
+    background: #fff;
+    border: 1px solid $lib-border;
+    border-top: 3px solid var(--lib-tone);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba($lib-navy, 0.06);
+    }
+
+    .lib-step-title { font-weight: 600; color: $lib-navy; }
+    .lib-step-text { color: #667085; font-size: 0.875rem; }
+}
+
+// ---------- Stat cards ----------
+.lib-stat {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem;
+    border-radius: 1rem;
+    background: #fff;
+    border: 1px solid $lib-border;
+    box-shadow: 0 2px 10px rgba($lib-navy, 0.03);
+
+    .lib-stat-label { font-size: 0.8rem; color: #667085; line-height: 1.2; }
+    .lib-stat-value { font-size: 1.4rem; font-weight: 700; color: $lib-navy; line-height: 1.2; }
+    .lib-stat-sub { font-size: 0.78rem; color: #98A2B3; }
+}
+
+// Har tone ke liye: icon ka rang + halka background
+@each $name, $color in $lib-tones {
+    .lib-tone-#{$name} {
+        --lib-tone: #{$color};
+
+        .lib-icon {
+            color: $color;
+            background: rgba($color, 0.12);
+        }
+
+        &.lib-stat {
+            background: linear-gradient(135deg, rgba($color, 0.07) 0%, #fff 60%);
+            border-color: rgba($color, 0.18);
+        }
+    }
+}
+
+// ---------- Panel (white box with soft border) ----------
+.lib-panel {
+    background: #fff;
+    border: 1px solid $lib-border;
+    border-radius: 1rem;
+    box-shadow: 0 2px 12px rgba($lib-navy, 0.03);
+}
+
+.lib-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.lib-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 50rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: rgba($lib-purple, 0.08);
+    color: $lib-purple;
+    border: 1px solid rgba($lib-purple, 0.15);
+}
+
+// ---------- Tabs ----------
+.lib-tabs.nav-tabs {
+    border: 0;
+    gap: 0.5rem;
+    padding: 0.35rem;
+    background: #fff;
+    border: 1px solid $lib-border;
+    border-radius: 50rem;
+    display: inline-flex;
+
+    .nav-link {
+        border: 0;
+        border-radius: 50rem;
+        padding: 0.5rem 1.1rem;
+        color: #475467;
+        font-weight: 500;
+
+        &:hover { color: $lib-purple; background: rgba($lib-purple, 0.06); }
+
+        &.active {
+            color: #fff;
+            background: linear-gradient(120deg, $lib-purple, $lib-blue);
+            box-shadow: 0 4px 12px rgba($lib-purple, 0.25);
+        }
+    }
+}
+
+// ---------- Table ----------
+.lib-table {
+    margin-bottom: 0;
+
+    thead th {
+        background: $lib-lavender;
+        color: $lib-navy;
+        font-weight: 600;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        border-bottom: 1px solid $lib-border;
+        white-space: nowrap;
+    }
+
+    tbody tr:hover > * { background: #FCFBFF; }
+
+    .lib-num {
+        display: inline-block;
+        min-width: 2rem;
+        padding: 0.15rem 0.55rem;
+        border-radius: 50rem;
+        font-weight: 600;
+        background: rgba($lib-blue, 0.1);
+        color: $lib-blue;
+    }
+}
+
+// ---------- Settings sections ----------
+.lib-section {
+    background: #fff;
+    border: 1px solid $lib-border;
+    border-left: 4px solid var(--lib-tone, #{$lib-purple});
+    border-radius: 1rem;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 2px 12px rgba($lib-navy, 0.03);
+
+    &.is-off { border-left-color: #B42318; background: #FFFBFA; }
+}
+
+.lib-section-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.35rem;
+
+    .lib-section-num {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #fff;
+        background: var(--lib-tone, #{$lib-purple});
+    }
+
+    .lib-section-title { font-weight: 700; color: $lib-navy; font-size: 1.05rem; }
+}
+
+// Plan cards
+.lib-plan {
+    height: 100%;
+    border-radius: 1rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid $lib-border;
+    background: #fff;
+
+    &.is-free {
+        border-color: rgba($lib-green, 0.3);
+        background: linear-gradient(180deg, rgba($lib-green, 0.06) 0%, #fff 140px);
+    }
+
+    &.is-paid {
+        border-style: dashed;
+        background: linear-gradient(180deg, rgba($lib-purple, 0.05) 0%, #fff 140px);
+    }
+
+    .lib-plan-price {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: $lib-navy;
+    }
+
+    .input-group-text {
+        background: $lib-lavender;
+        color: #667085;
+        font-size: 0.8rem;
+    }
+}
+
+.lib-preview {
+    border-radius: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.85rem;
+    background: rgba($lib-blue, 0.06);
+    border: 1px solid rgba($lib-blue, 0.15);
+    color: $lib-navy;
+}
+
+// Save bar
+.lib-savebar {
+    position: sticky;
+    bottom: 0.75rem;
+    z-index: 5;
+    border-radius: 1rem;
+    padding: 0.85rem 1.1rem;
+    background: #fff;
+    border: 1px solid $lib-border;
+    box-shadow: 0 10px 30px rgba($lib-navy, 0.08);
+
+    &.is-dirty {
+        background: #FFF8EB;
+        border-color: rgba($lib-orange, 0.5);
+    }
+}
+
+// Category pill
+.lib-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.5rem 0.35rem 0.85rem;
+    border-radius: 50rem;
+    font-size: 0.9rem;
+    background: rgba($lib-purple, 0.08);
+    color: $lib-purple;
+    border: 1px solid rgba($lib-purple, 0.18);
+
+    button {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        opacity: 0.7;
+        line-height: 1;
+        padding: 0.1rem 0.25rem;
+        border-radius: 50%;
+
+        &:hover { opacity: 1; background: rgba($lib-purple, 0.12); }
+    }
+}

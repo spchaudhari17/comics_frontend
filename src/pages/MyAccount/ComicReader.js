@@ -358,8 +358,19 @@ const ComicReader = () => {
                 </div>
             )}
 
+            {/* 📚 Library se borrowed: PDF nahi milti */}
+            {data?.pages?.length > 0 && data?.access?.canDownloadPdf === false && (
+                <div className="border-top mt-4 pt-4 text-center">
+                    <div className="text-muted small">
+                        <i className="bi bi-book me-1"></i>
+                        This comic is borrowed from the Kridemy Library. PDF downloads are available only for
+                        bundles you buy permanently.
+                    </div>
+                </div>
+            )}
+
             {/* 📄 PDF: Download + Open */}
-            {data?.pages?.length > 0 && (
+            {data?.pages?.length > 0 && data?.access?.canDownloadPdf !== false && (
                 <div className="border-top mt-4 pt-4 text-center">
                     <div className="d-flex justify-content-center flex-wrap gap-2">
                         <Button

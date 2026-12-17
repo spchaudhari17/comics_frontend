@@ -56,6 +56,27 @@ const InstituteDashboard = () => {
     const fetchSubscription = async () => {
       try {
         const { data } = await API.get("/subscription/me");
+
+        // Subscription nahi hai -> Kridemy Library ka free plan (har teacher ko automatic)
+        // students ki limit wahan se (default 20). Library band ho to pehle jaisa lock.
+        if (!data?.hasSubscription) {
+          try {
+            const { data: lib } = await API.get("/library/me");
+            if (lib?.data?.enabled && lib.data.students?.limit) {
+              setSubscription({
+                ...data,
+                hasSubscription: true,
+                planType: "library_free",
+                isLibraryFree: true,
+                studentsLimit: lib.data.students.limit,
+              });
+              return;
+            }
+          } catch {
+            // library API na mile to purana behaviour
+          }
+        }
+
         setSubscription(data);
       } catch {
         setSubscription(null);
@@ -447,6 +468,19 @@ const InstituteDashboard = () => {
                   Students: {studentsUsed} {!isUnlimited && `/ ${studentsLimit}`}
                   {isUnlimited && " (Unlimited)"}
                 </Badge>
+
+                {subscription.isLibraryFree && (
+                  <Badge
+                    bg="light"
+                    text="dark"
+                    className="px-3 py-2 border"
+                    role="button"
+                    title="Free Kridemy Library plan"
+                    onClick={() => navigate("/my-library")}
+                  >
+                    <i className="bi bi-book me-1"></i>Free Library plan
+                  </Badge>
+                )}
 
                 {/* School Filter */}
                 <Form.Select

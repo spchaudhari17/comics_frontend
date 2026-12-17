@@ -63,6 +63,10 @@ import CouponHeadlinePage from "./pages/coupon/CouponHeadline";
 import TeacherDashboard from "./pages/MyAccount/TeacherDashboard";
 import FoundingTeacherSuccess from "./pages/subscriptions/FoundingTeacherSuccess";
 import CreditsPaymentResult from "./pages/ComicGenerator/CreditsPaymentResult";
+import LibraryCatalogue from "./pages/Library/LibraryCatalogue";
+import MyLibrary from "./pages/Library/MyLibrary";
+import LibraryBundleDetails from "./pages/Library/LibraryBundleDetails";
+import LibraryAdmin from "./pages/admin/LibraryAdmin";
 
 
 // Login zaroori wale pages: logout user -> /login, login ke baad wapas isi page pe
@@ -142,6 +146,12 @@ function App() {
             <Route path="/mybundleList" element={<ProtectedRoute><MymarketList /></ProtectedRoute>} />
             <Route path="/cart" element={<AddToCart />} />
             <Route path="/teacherDashboard" element={<ProtectedRoute><TeacherDashboard /></ProtectedRoute>} />
+
+            {/* Kridemy Library (catalogue public, baaki login) */}
+            <Route path="/library" element={<LibraryCatalogue />} />
+            <Route path="/library/bundle/:id" element={<ProtectedRoute><LibraryBundleDetails /></ProtectedRoute>} />
+            <Route path="/my-library" element={<ProtectedRoute><MyLibrary /></ProtectedRoute>} />
+            <Route path="/library-admin" element={<ProtectedRoute><LibraryAdmin /></ProtectedRoute>} />
 
             {/* protected routes  */}
 
