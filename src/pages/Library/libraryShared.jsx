@@ -299,7 +299,8 @@ export const ReplaceBundleModal = ({ show, newBundle, onClose, onReplaced }) => 
                             ))}
                         </div>
 
-                        {preview?.warnings?.length > 0 && (
+                        {/* Swaps khatam wali baat upar laal box me pehle se hai, dobara nahi */}
+                        {!noReplacementsLeft && preview?.warnings?.length > 0 && (
                             <Alert variant="warning" className="small">
                                 <ul className="mb-0 ps-3">
                                     {preview.warnings.map((w) => (

@@ -37,7 +37,7 @@ const PLAN_FIELDS = [
         unit: "swaps",
         min: 0,
         allowUnlimited: true,
-        help: "How many times a teacher can return a bundle and borrow a different one each month. The very first borrow is free. Resets on the 1st of every month.",
+        help: "How many times a teacher can return a bundle and borrow a different one each month. The very first borrow is free. Resets every month on the date the teacher signed up (e.g. signed up 18th → resets on the 18th).",
     },
     {
         key: "studentLimit",

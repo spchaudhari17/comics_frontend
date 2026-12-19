@@ -4,6 +4,7 @@ import DataTable from "react-data-table-component";
 import { useNavigate } from "react-router-dom";
 import dataTableCustomStyles from "../../assets/styles/dataTableCustomStyles";
 import API from "../../API";
+import { toast } from "react-toastify";
 import "./ParentActivity.css";
 import { useParams } from "react-router-dom";
 import { Loader } from "../../lib/loader";
@@ -102,6 +103,12 @@ const ParentActivity = () => {
             setTableData(rows);
         } catch (err) {
             console.log(err);
+            // Pehle error chup jata tha aur sirf "no records" dikhta tha
+            toast.error(
+                err.response?.status === 403
+                    ? "You don't have access to this student's activity."
+                    : err.response?.data?.error || err.response?.data?.message || "Failed to load activity"
+            );
         } finally {
             setLoading(false);
         }
