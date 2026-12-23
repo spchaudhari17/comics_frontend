@@ -137,6 +137,8 @@ function App() {
             <Route path="/founding-teacher-success" element={<FoundingTeacherSuccess />} />
             <Route path="/cancel" element={<CancelPage />} />
             <Route path="/my-account" element={<ProtectedRoute><MyAccount /></ProtectedRoute>} />
+            {/* /dashboard ka alag page nahi hai -> My Account */}
+            <Route path="/dashboard" element={<Navigate to="/my-account" replace />} />
             <Route path="/subscription-rules" element={<SubscriptionRules />} />
 
             <Route path="/market-place" element={<MarketPlace />} />

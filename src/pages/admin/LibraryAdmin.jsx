@@ -58,8 +58,8 @@ const PLAN_INFO = {
     paid: {
         title: "Paid plan",
         price: "$4.99 / month",
-        badge: { bg: "secondary", text: "Coming soon" },
-        note: "Not applied to anyone yet. These values will be used when the paid plan goes live.",
+        badge: { bg: "primary", text: "Live · Stripe" },
+        note: "Teachers who subscribe through Stripe. Billing and cancellations are handled automatically.",
     },
 };
 
@@ -714,9 +714,10 @@ const LibraryAdmin = () => {
                         ["green", "bi-bookmark-check", "Active borrows", overview.activeBorrows, "Borrowed right now"],
                         ["orange", "bi-person-video3", "Teachers borrowing", overview.teachersBorrowing, "With 1+ active bundle"],
                         ["pink", "bi-gift", "Free users who borrowed", overview.freeUsersWhoBorrowed, "Free plan teachers"],
+                        ["purple", "bi-gem", "Paid subscribers", overview.paidSubscribers ?? 0, "$4.99 / month plan"],
                         ["teal", "bi-arrow-repeat", "Borrows (all time)", overview.totalBorrowsAllTime, "Including returned"],
                     ].map(([tone, icon, label, value, sub]) => (
-                        <div className="col-6 col-md-4 col-xl-2" key={label}>
+                        <div className="col-6 col-md-4 col-xl-3" key={label}>
                             <div className={`lib-stat lib-tone-${tone}`}>
                                 <span className="lib-icon"><i className={`bi ${icon}`}></i></span>
                                 <div className="min-w-0">

@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Alert, Badge, Button, Table } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import LibraryPlanPanel, { LIBRARY_PRICE_LABEL, startLibraryCheckout } from "./LibraryPlanPanel";
 import API from "../../API";
 import { Loader } from "../../lib/loader";
 import "./library.scss";
@@ -32,9 +34,40 @@ const MyLibrary = () => {
         }
     }, []);
 
+    // Stripe checkout se wapas: ?checkout=success&session_id=... | ?checkout=cancelled
+    const [searchParams, setSearchParams] = useSearchParams();
     useEffect(() => {
-        fetchLibrary();
-    }, [fetchLibrary]);
+        const checkout = searchParams.get("checkout");
+        const sessionId = searchParams.get("session_id");
+        if (!checkout) {
+            fetchLibrary();
+            return;
+        }
+        setSearchParams({}, { replace: true });
+
+        if (checkout === "cancelled") {
+            toast.info("Checkout cancelled. You are still on the free plan.");
+            fetchLibrary();
+            return;
+        }
+
+        (async () => {
+            try {
+                setLoading(true);
+                const res = await API.post("/library/subscription/confirm", { sessionId });
+                if (res.data.data?.pending) {
+                    toast.info("Payment is processing. Your plan will update in a moment.");
+                } else {
+                    toast.success("Welcome to the Paid Library plan!");
+                }
+            } catch (err) {
+                toast.info(err.response?.data?.message || "Your plan will update in a moment.");
+            } finally {
+                fetchLibrary();
+            }
+        })();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     if (!canUseLibrary()) {
         return <div className="container py-5 text-center text-muted">My Library is available for teacher accounts.</div>;
@@ -64,8 +97,10 @@ const MyLibrary = () => {
                 <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
                     <div>
                         <div className="lib-chip-row mb-2">
-                            <span className="lib-hero-chip"><i className="bi bi-gift"></i>{usage.plan === "paid" ? "Paid library plan" : "Free library plan"}</span>
-                            <span className="lib-hero-chip"><i className="bi bi-credit-card-2-front"></i>No card needed</span>
+                            <span className="lib-hero-chip"><i className={`bi ${usage.plan === "paid" ? "bi-gem" : "bi-gift"}`}></i>{usage.plan === "paid" ? "Paid library plan" : "Free library plan"}</span>
+                            {usage.plan !== "paid" && (
+                                <span className="lib-hero-chip"><i className="bi bi-credit-card-2-front"></i>No card needed</span>
+                            )}
                         </div>
                         <h3 className="fw-bold">My Library</h3>
                         <div className="lib-hero-sub mt-1">Bundles you have borrowed from the Kridemy Library for your students.</div>
@@ -84,7 +119,11 @@ const MyLibrary = () => {
             {/* Summary cards */}
             <div className="row g-3 mb-3">
                 {[
-                    ["purple", "bi-award", "Current plan", usage.plan === "paid" ? "Paid library" : "Free library", "$0 · no card needed"],
+                    [
+                        "purple", usage.plan === "paid" ? "bi-gem" : "bi-award", "Current plan",
+                        usage.plan === "paid" ? "Paid library" : "Free library",
+                        usage.plan === "paid" ? LIBRARY_PRICE_LABEL : "$0 · no card needed",
+                    ],
                     [isFull ? "orange" : "green", "bi-bookmark-check", "Active bundles", `${usage.activeBundles} / ${usage.maxActiveBundles}`, isFull ? "Return one to borrow another" : "You can borrow more"],
                     [
                         noReplacementsLeft ? "pink" : "blue",
@@ -130,13 +169,15 @@ const MyLibrary = () => {
                     <span>
                         You've used all {usage.monthlyReplacements} swaps this month. You can swap again from {formatDate(usage.replacementsResetAt)}.
                     </span>
-                    {upgradeAvailable ? (
-                        <Button size="sm" variant="warning" onClick={() => navigate("/subscriptions-plan")}>Upgrade</Button>
-                    ) : (
-                        <Badge bg="light" text="dark" className="border">Paid plan with unlimited swaps coming soon</Badge>
+                    {upgradeAvailable && (
+                        <Button size="sm" variant="warning" onClick={() => startLibraryCheckout("swaps_exhausted")}>
+                            Upgrade for unlimited swaps
+                        </Button>
                     )}
                 </Alert>
             )}
+
+            <LibraryPlanPanel data={data} onChanged={fetchLibrary} />
 
             <HowLibraryWorks usage={usage} defaultOpen={borrowed.length === 0} />
 

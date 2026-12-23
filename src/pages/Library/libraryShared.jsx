@@ -79,7 +79,7 @@ export const HowLibraryWorks = ({ usage, defaultOpen = false }) => {
                         ))}
                     </div>
                     <div className="small text-muted mt-2">
-                        Free plan: {bundles} bundle{bundles === 1 ? "" : "s"} at a time · {swaps} swap{swaps === 1 ? "" : "s"} a month · up to {students} students · no PDF downloads for borrowed bundles.
+                        {usage?.plan === "paid" ? "Paid plan" : "Free plan"}: {bundles} bundle{bundles === 1 ? "" : "s"} at a time · {swaps} swap{swaps === 1 ? "" : "s"} a month · up to {students} students · no PDF downloads for borrowed bundles.
                     </div>
                 </div>
             )}
@@ -261,9 +261,20 @@ export const ReplaceBundleModal = ({ show, newBundle, onClose, onReplaced }) => 
                             <Alert variant="danger">
                                 You have used all {usage.monthlyReplacements} swaps this month. You can swap again from{" "}
                                 {formatDate(usage.replacementsResetAt)}.
-                                {library.upgradeAvailable
-                                    ? " Upgrade to the paid library plan for unlimited swaps."
-                                    : " The paid library plan with unlimited swaps is coming soon."}
+                                {library.upgradeAvailable && (
+                                    <div className="mt-2">
+                                        <Button
+                                            size="sm"
+                                            variant="danger"
+                                            onClick={async () => {
+                                                const { startLibraryCheckout } = await import("./LibraryPlanPanel");
+                                                startLibraryCheckout("replace_modal");
+                                            }}
+                                        >
+                                            Upgrade for unlimited swaps ($4.99/month)
+                                        </Button>
+                                    </div>
+                                )}
                             </Alert>
                         )}
 

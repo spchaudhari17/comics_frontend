@@ -7,13 +7,21 @@ import { Loader } from "../../lib/loader";
 import API from "../../API";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { trackClick } from "../../utility/analytics";
 import "../Library/library.scss";
 import "./InstituteDashboard.scss";
 
 const InstituteDashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Back: app ke andar se aaye to pichhla page, link seedha khola ho to My Account
+  const goBack = () => {
+    trackClick("dashboard_back_click");
+    if (location.key !== "default") navigate(-1);
+    else navigate("/my-account");
+  };
 
   const [subscription, setSubscription] = useState(null);
   const [subLoading, setSubLoading] = useState(true);
@@ -68,8 +76,9 @@ const InstituteDashboard = () => {
               setSubscription({
                 ...data,
                 hasSubscription: true,
-                planType: "library_free",
-                isLibraryFree: true,
+                planType: lib.data.usage?.plan === "paid" ? "library_paid" : "library_free",
+                isLibraryFree: true, // library plan (free ya paid) se students
+                libraryPlan: lib.data.usage?.plan || "free",
                 studentsLimit: lib.data.students.limit,
               });
               return;
@@ -498,7 +507,7 @@ const InstituteDashboard = () => {
   const usedPercent = hasLimit ? Math.min(100, Math.round((studentsUsed / studentsLimit) * 100)) : 0;
 
   const planLabel = subscription.isLibraryFree
-    ? "Free Library plan"
+    ? (subscription.libraryPlan === "paid" ? "Paid Library plan" : "Free Library plan")
     : isUnlimited || subscription.isUnlimited
       ? "Unlimited access"
       : `${String(subscription.planType || "").replace(/^\w/, (c) => c.toUpperCase())} plan`;
@@ -513,6 +522,21 @@ const InstituteDashboard = () => {
     <div className="lib-page student-list-page">
       {loading && <Loader />}
       <div className="container-xl py-4">
+        {/* ---------- Back + breadcrumb ---------- */}
+        <div className="d-flex align-items-center gap-2 mb-3">
+          <Button variant="light" size="sm" className="border shadow-sm" onClick={goBack}>
+            <i className="bi bi-arrow-left me-1"></i>Back
+          </Button>
+          <nav aria-label="breadcrumb" className="small">
+            <ol className="breadcrumb mb-0">
+              <li className="breadcrumb-item">
+                <a href="/my-account" onClick={(e) => { e.preventDefault(); navigate("/my-account"); }}>My Account</a>
+              </li>
+              <li className="breadcrumb-item active" aria-current="page">Class Dashboard</li>
+            </ol>
+          </nav>
+        </div>
+
         {/* ---------- Hero ---------- */}
         <div className="lib-hero mb-4">
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">

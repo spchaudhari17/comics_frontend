@@ -154,6 +154,24 @@ const MyPurchases = () => {
                 </div>
             </div>
 
+            {/* Yahan kya dikhta hai (borrowed library bundles yahan nahi aate) */}
+            <div className="alert alert-light border small d-flex gap-2 align-items-start mb-3">
+                <i className="bi bi-info-circle text-primary mt-1"></i>
+                <div>
+                    Bundles you <strong>bought permanently</strong> from the Marketplace or the Kridemy Library show here,
+                    with PDF downloads. Bundles you <strong>borrowed</strong> from the library are in{" "}
+                    <a
+                        href="/my-library"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            navigate("/my-library");
+                        }}
+                    >
+                        My Library
+                    </a>.
+                </div>
+            </div>
+
             <div className="d-flex justify-content-between align-items-center mb-3">
                 <div className="text-muted small">
                     {pagination.totalItems > 0 && (
@@ -186,7 +204,7 @@ const MyPurchases = () => {
                     ) : (
                         <>
                             <h6 className="mb-3">No purchases yet</h6>
-                            <Button variant="primary" size="sm" onClick={() => navigate("/marketplace")}>
+                            <Button variant="primary" size="sm" onClick={() => navigate("/market-place")}>
                                 Browse Marketplace
                             </Button>
                         </>

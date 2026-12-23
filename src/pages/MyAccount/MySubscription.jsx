@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Button, Modal, Spinner, Alert, ProgressBar } from "react-bootstrap";
 import API from "../../API";
 import { trackClick, trackEvent } from "../../utility/analytics";
+import LibraryPlanSummary from "./LibraryPlanSummary";
+import { canUseLibrary, formatDate as fmtDate } from "../Library/libraryShared";
 
 export const PRICE_PLAN_MAP = {
   price_1UCNs7KGzJOFnjXy1VvfcTIo: "Starter",
@@ -15,11 +17,63 @@ export const PRICE_PLAN_MAP = {
   price_1T7dPIKGzJOFnjXyfI8vdrc8: "Large Classroom",
 };
 
+// Upar ke do chhote cards: click karo to neeche us plan ki details
+const PlanTile = ({ active, onClick, icon, gradient, kicker, title, line, badge }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={`plan-tile w-100 text-start ${active ? "is-active" : ""}`}
+    aria-pressed={active}
+  >
+    <span className="plan-tile-icon" style={{ background: gradient }}>
+      <i className={`bi ${icon}`}></i>
+    </span>
+    <span className="flex-grow-1 min-w-0">
+      <span className="plan-tile-kicker">{kicker}</span>
+      <span className="plan-tile-title text-truncate">{title}</span>
+      <span className="plan-tile-line text-truncate">{line}</span>
+    </span>
+    {badge && <span className={`badge ${badge.cls} align-self-start`}>{badge.label}</span>}
+  </button>
+);
+
+const TILE_STYLES = `
+  .plan-tile {
+    display: flex; gap: 0.85rem; align-items: center;
+    padding: 1rem 1.1rem; border-radius: 1rem;
+    background: #fff; border: 1.5px solid #ECE8F7;
+    box-shadow: 0 2px 10px rgba(26,26,46,0.04);
+    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+  .plan-tile:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(26,26,46,0.07); }
+  .plan-tile.is-active { border-color: #6A11CB; box-shadow: 0 8px 22px rgba(106,17,203,0.15); }
+  .plan-tile-icon {
+    width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1.2rem;
+  }
+  .plan-tile-kicker { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #98A2B3; }
+  .plan-tile-title { display: block; font-weight: 700; color: #1A1A2E; font-size: 1.05rem; }
+  .plan-tile-line { display: block; font-size: 0.82rem; color: #667085; }
+`;
+
 const MySubscription = () => {
   const [subscription, setSubscription] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelLoading, setCancelLoading] = useState(false);
+
+  // Library plan (alag subscription) - upar wale tile ke liye
+  const libraryAllowed = canUseLibrary();
+  const [libData, setLibData] = useState(null);
+  const [view, setView] = useState(null); // "creation" | "library"
+
+  useEffect(() => {
+    if (!libraryAllowed) return;
+    API.get("/library/me")
+      .then((res) => setLibData(res.data.data?.enabled ? res.data.data : null))
+      .catch(() => setLibData(null));
+  }, [libraryAllowed]);
 
   const fetchSubscription = async () => {
     try {
@@ -37,8 +91,10 @@ const MySubscription = () => {
     fetchSubscription();
   }, []);
 
+  // Test/naye price IDs list me na hon to "Unknown Plan" ki jagah plan type
   const planName = subscription?.priceId
-    ? PRICE_PLAN_MAP[subscription.priceId] || "Unknown Plan"
+    ? PRICE_PLAN_MAP[subscription.priceId] ||
+      `${String(subscription.planType || "").replace(/^\w/, (c) => c.toUpperCase()) || "Your"} plan`
     : "";
 
   const handleCancelSubscription = async () => {
@@ -87,21 +143,92 @@ const MySubscription = () => {
     );
   }
 
+  // ---------- Upar ke tiles ----------
+  const activeView = view || (subscription || !libData ? "creation" : "library");
+
+  const creationTile = subscription
+    ? {
+      title: planName,
+      line:
+        subscription.status === "trialing" ? `Trial ends ${fmtDate(subscription.endDate)}`
+          : subscription.status === "to_cancel" ? `Active until ${fmtDate(subscription.endDate)}`
+            : subscription.status === "cancelled" ? "Subscription ended"
+              : `Renews ${fmtDate(subscription.endDate)}`,
+      badge: {
+        trialing: { label: "Free trial", cls: "bg-info text-dark" },
+        to_cancel: { label: "Cancelling", cls: "bg-warning text-dark" },
+        cancelled: { label: "Ended", cls: "bg-secondary" },
+      }[subscription.status] || { label: "Active", cls: "bg-success" },
+    }
+    : { title: "No plan", line: "Create comics with a subscription", badge: { label: "None", cls: "bg-light text-dark border" } };
+
+  const libPaid = libData?.usage?.plan === "paid";
+  const libSub = libData?.usage?.subscription || {};
+  const libraryTile = libData
+    ? {
+      title: libPaid ? "Paid Library · $4.99/mo" : "Free Library",
+      line: !libPaid ? "Free forever · no card needed"
+        : libSub.cancelAtPeriodEnd ? `Ends ${fmtDate(libSub.currentPeriodEnd)}`
+          : `Renews ${fmtDate(libSub.currentPeriodEnd)}`,
+      badge: !libPaid ? { label: "Free", cls: "bg-success" }
+        : libSub.cancelAtPeriodEnd ? { label: "Ending", cls: "bg-warning text-dark" }
+          : libSub.paymentIssue ? { label: "Payment issue", cls: "bg-danger" }
+            : { label: "Active", cls: "bg-success" },
+    }
+    : null;
+
+  const tiles = (
+    <>
+      <style>{TILE_STYLES}</style>
+      <div className="row g-3 mb-4">
+        <div className={libraryTile ? "col-md-6" : "col-12"}>
+          <PlanTile
+            active={activeView === "creation"}
+            onClick={() => setView("creation")}
+            icon="bi-brush"
+            gradient="linear-gradient(135deg, #0EA5E9, #2575FC)"
+            kicker="Comic creation plan"
+            {...creationTile}
+          />
+        </div>
+        {libraryTile && (
+          <div className="col-md-6">
+            <PlanTile
+              active={activeView === "library"}
+              onClick={() => setView("library")}
+              icon={libPaid ? "bi-gem" : "bi-book"}
+              gradient={libPaid ? "linear-gradient(135deg, #6A11CB, #2575FC)" : "linear-gradient(135deg, #0F766E, #16A34A)"}
+              kicker="Library plan"
+              {...libraryTile}
+            />
+          </div>
+        )}
+      </div>
+    </>
+  );
+
   if (!subscription) {
     return (
-      <div className="card border-0 shadow-sm">
-        <div className="card-body text-center py-5">
-          <div
-            className="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle bg-light"
-            style={{ width: 64, height: 64 }}
-          >
-            <span style={{ fontSize: 28 }}>📦</span>
+      <div>
+        {tiles}
+        {activeView === "library" && libData ? (
+          <LibraryPlanSummary data={libData} />
+        ) : (
+          <div className="card border-0 shadow-sm">
+            <div className="card-body text-center py-5">
+              <div
+                className="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle bg-light"
+                style={{ width: 64, height: 64 }}
+              >
+                <span style={{ fontSize: 28 }}>📦</span>
+              </div>
+              <h5 className="fw-bold mb-2">No Active Subscription</h5>
+              <p className="text-muted mb-0">
+                You don't have an active comic creation subscription right now.
+              </p>
+            </div>
           </div>
-          <h5 className="fw-bold mb-2">No Active Subscription</h5>
-          <p className="text-muted mb-3">
-            You don't have an active subscription right now.
-          </p>
-        </div>
+        )}
       </div>
     );
   }
@@ -201,6 +328,12 @@ const MySubscription = () => {
         }
       `}</style>
 
+      {tiles}
+
+      {activeView === "library" && libData ? (
+        <LibraryPlanSummary data={libData} />
+      ) : (
+      <>
       {/* ===== HERO CARD ===== */}
       <div className={`card border-0 shadow-sm hero-card ${subscription.status} mb-4`}>
         <div className="card-body p-4">
@@ -325,6 +458,9 @@ const MySubscription = () => {
             </Button>
           </div>
         </div>
+      )}
+
+      </>
       )}
 
       {/* ===== CANCEL MODAL ===== */}

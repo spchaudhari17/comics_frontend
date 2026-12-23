@@ -35,7 +35,7 @@ const PurchasedBundleDetails = () => {
 
             if (err.response?.status === 403) {
                 toast.error("You have not purchased this bundle");
-                navigate("/marketplace");
+                navigate("/market-place");
             } else {
                 toast.error(err.response?.data?.message || "Error fetching bundle");
             }
